@@ -101,7 +101,22 @@ public class CategoryServiceImpl implements ICategoryService {
     }
 
     @Override
+    public List<Category> findByCategoryNameContainingIgnoreCase(String name) {
+        return categoryRepository.findByCategoryNameContainingIgnoreCase(name);
+    }
+
+    @Override
     public Page<Category> findByCategoryNameContaining(String name, Pageable pageable) {
         return categoryRepository.findByCategoryNameContaining(name, pageable);
+    }
+
+    @Override
+    public Page<Category> findByCategoryNameContainingIgnoreCase(String name, Pageable pageable) {
+        return categoryRepository.findByCategoryNameContainingIgnoreCase(name, pageable);
+    }
+
+    @Override
+    public long countByIcon(String icon) {
+        return categoryRepository.countByIcon(icon);
     }
 }

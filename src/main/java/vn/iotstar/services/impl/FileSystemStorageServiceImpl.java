@@ -147,6 +147,23 @@ public class FileSystemStorageServiceImpl implements IStorageService {
     }
 
     @Override
+    public void deleteOnRollback(String storeFilename) {
+        if (!StringUtils.hasText(storeFilename)) {
+            return;
+        }
+        if (TransactionSynchronizationManager.isSynchronizationActive()) {
+            TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
+                @Override
+                public void afterCompletion(int status) {
+                    if (status == TransactionSynchronization.STATUS_ROLLED_BACK) {
+                        deleteQuietly(storeFilename);
+                    }
+                }
+            });
+        }
+    }
+
+    @Override
     public void init() {
         try {
             Files.createDirectories(rootLocation);

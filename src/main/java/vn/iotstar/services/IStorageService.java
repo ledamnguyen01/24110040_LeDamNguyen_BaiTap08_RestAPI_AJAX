@@ -15,6 +15,8 @@ public interface IStorageService {
 
     void deleteAfterCommit(String storeFilename);
 
+    void deleteOnRollback(String storeFilename);
+
     Path load(String filename);
 
     Resource loadAsResource(String filename);

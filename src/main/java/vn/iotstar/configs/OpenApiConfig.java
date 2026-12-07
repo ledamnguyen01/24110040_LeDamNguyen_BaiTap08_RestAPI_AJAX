@@ -16,7 +16,7 @@ public class OpenApiConfig {
                 .info(new Info()
                         .title("BaiTap08 - Spring Boot 3 RESTful API (Category & Product)")
                         .version("1.0.0")
-                        .description("Tài liệu Swagger 3 (OpenAPI 3) cho RESTful API CRUD Category (Mục 2 & Mục 3) - Học phần Lập trình Web (WEBPR330479).")
+                        .description("Tài liệu Swagger 3 (OpenAPI 3) cho RESTful API CRUD Category & Product + AJAX (Mục 2, 3, 4) - Học phần Lập trình Web (WEBPR330479).")
                         .contact(new Contact()
                                 .name("Lê Đàm Nguyên - MSSV: 24110040")
                                 .email("ledamnguyen01@gmail.com")));
