@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout/layout}">
+<head>
+    <title>Tổng quan REST API &amp; AJAX</title>
+</head>
+<body>
+<section layout:fragment="content">
+    <div class="card card-modern p-4 mb-4 bg-white">
+        <div class="row align-items-center g-3">
+            <div class="col-md-8">
+                <h2 class="fw-bold mb-2">Quản lý Category &amp; Product bằng RESTful API &amp; AJAX</h2>
+                <p class="text-muted mb-3">
+                    Ứng dụng Spring Boot 3.4.5 kết hợp Swagger 3 (OpenAPI 3) và jQuery AJAX thao tác CRUD trực tiếp không cần tải lại trang.
+                </p>
+                <div class="d-flex flex-wrap gap-2">
+                    <a th:href="@{/admin/categories}" class="btn btn-primary">Quản lý Category (AJAX)</a>
+                    <a th:href="@{/admin/products}" class="btn btn-success">Quản lý Product (AJAX)</a>
+                    <a th:href="@{/swagger-ui/index.html}" target="_blank" class="btn btn-outline-dark">Mở Swagger 3 UI</a>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="row g-2 text-center">
+                    <div class="col-6">
+                        <div class="p-3 rounded-3 bg-primary-subtle border border-primary-subtle">
+                            <div class="fs-2 fw-bold text-primary" id="statCategories">--</div>
+                            <div class="small text-muted">Danh mục</div>
+                        </div>
+                    </div>
+                    <div class="col-6">
+                        <div class="p-3 rounded-3 bg-success-subtle border border-success-subtle">
+                            <div class="fs-2 fw-bold text-success" id="statProducts">--</div>
+                            <div class="small text-muted">Sản phẩm</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h5 class="fw-bold mb-0">Sản phẩm tiêu biểu (tải bằng jQuery AJAX từ <code>/api/product</code>)</h5>
+        <a th:href="@{/admin/products}" class="btn btn-sm btn-outline-primary">Xem tất cả</a>
+    </div>
+    <div class="row g-3" id="featuredProductsGrid">
+        <div class="col-12 text-center text-muted py-4">Đang tải dữ liệu qua AJAX...</div>
+    </div>
+</section>
+
+<th:block layout:fragment="scripts">
+    <script>
+        $(document).ready(function () {
+            $.ajax({
+                url: contextPath + '/api/category',
+                type: 'GET',
+                dataType: 'json',
+                success: function (res) {
+                    var list = Array.isArray(res) ? res : (res.body || []);
+                    $('#statCategories').text(list.length);
+                }
+            });
+
+            $.ajax({
+                url: contextPath + '/api/product/page?page=0&size=4&sortBy=productId&sortDir=desc',
+                type: 'GET',
+                dataType: 'json',
+                success: function (res) {
+                    var page = res.body || {};
+                    $('#statProducts').text(page.totalElements || 0);
+                    var items = page.content || [];
+                    if (!items.length) {
+                        $('#featuredProductsGrid').html('<div class="col-12 text-muted text-center py-4">Chưa có sản phẩm nào.</div>');
+                        return;
+                    }
+                    var html = items.map(function (p) {
+                        var imgUrl = p.images ? resolveUploadUrl(p.images) : '';
+                        return '<div class="col-sm-6 col-lg-3">'
+                            + '<div class="card card-modern h-100 bg-white">'
+                            + (imgUrl ? '<img src="' + imgUrl + '" alt="' + escapeHtml(p.productName) + '" class="product-card-img">' : '')
+                            + '<div class="card-body d-flex flex-column">'
+                            + '<span class="badge text-bg-light border align-self-start mb-2">' + escapeHtml(p.categoryName || 'Chưa phân loại') + '</span>'
+                            + '<h6 class="card-title fw-semibold mb-1">' + escapeHtml(p.productName) + '</h6>'
+                            + '<div class="mt-auto pt-2">'
+                            + '<div class="fw-bold text-primary">' + formatVnd(p.unitPrice) + '</div>'
+                            + '<small class="text-muted">Kho: ' + p.quantity + ' &middot; Giảm: ' + p.discount + '%</small>'
+                            + '</div></div></div></div>';
+                    }).join('');
+                    $('#featuredProductsGrid').html(html);
+                },
+                error: function () {
+                    $('#featuredProductsGrid').html('<div class="col-12 text-danger text-center py-4">Không thể tải dữ liệu sản phẩm.</div>');
+                }
+            });
+        });
+    </script>
+</th:block>
+</body>
+</html>
